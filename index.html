@@ -49,6 +49,8 @@
   input[type=number]::-webkit-outer-spin-button,
   input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;appearance:none;margin:0}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .three-reg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media (max-width:560px){ .three-reg{grid-template-columns:1fr 1fr} .three-reg label:last-child{grid-column:1 / -1} }
   .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
   @media (max-width:430px){
     .three{grid-template-columns:1fr 1fr}
@@ -139,17 +141,20 @@
     <h2>سجلك قبل الترم ده
       <span class="sub">النقاط والساعات اللي معاك بالفعل</span>
     </h2>
-    <div class="two">
+    <div class="three-reg">
       <label class="field" for="basePoints">النقاط الحالية
         <span class="hint">مجموع (بوينت كل مادة × ساعاتها)</span>
         <input id="basePoints" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
+      </label>
+      <label class="field" for="baseCgpa">CGPA الحالي
+        <span class="hint">من 4.00</span>
+        <input id="baseCgpa" type="number" min="0" max="4" step="0.01" inputmode="decimal" placeholder="0.00">
       </label>
       <label class="field" for="baseHours">الساعات المعتمدة الحالية
         <span class="hint">الساعات اللي اتحسبت فعلاً</span>
         <input id="baseHours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0">
       </label>
     </div>
-    <p class="note">لو مش معاك النقاط وعندك الـ CGPA والساعات بس: <span dir="ltr">points = CGPA × hours</span>. مثال: <span dir="ltr">3.40 × 60 = 204.00</span> نقطة.</p>
   </section>
 
   <section class="card">
@@ -218,7 +223,7 @@
   }
 
   var KEY = "aiu-gpa-v1";
-  var state = { basePoints:"", baseHours:"", courses:[] };
+  var state = { basePoints:"", baseCgpa:"", baseHours:"", baseSource:"", courses:[] };
   var seq = 0;
 
   function uid(){ seq++; return "c" + Date.now().toString(36) + seq; }
@@ -238,7 +243,9 @@
       var d = JSON.parse(raw);
       if(!d || typeof d !== "object") return;
       state.basePoints = d.basePoints == null ? "" : String(d.basePoints);
+      state.baseCgpa   = d.baseCgpa   == null ? "" : String(d.baseCgpa);
       state.baseHours  = d.baseHours  == null ? "" : String(d.baseHours);
+      state.baseSource = (d.baseSource === "cgpa" || d.baseSource === "points") ? d.baseSource : "";
       if(Array.isArray(d.courses)){
         state.courses = d.courses.map(function(c){
           return { id:c.id || uid(), name:c.name || "", hours:c.hours == null ? "" : String(c.hours),
@@ -356,11 +363,37 @@
   }
 
   // ---------- events ----------
-  $("basePoints").addEventListener("input", function(e){
-    state.basePoints = e.target.value; save(); renderResults();
+  var basePointsEl = $("basePoints"), baseCgpaEl = $("baseCgpa"), baseHoursEl = $("baseHours");
+
+  function two(n){ return (Math.round(n*100)/100).toFixed(2); }
+
+  // النقاط هي المصدر: CGPA = النقاط ÷ الساعات
+  function pointsToCgpa(){
+    var h = num(state.baseHours), p = num(state.basePoints);
+    if(state.basePoints === "" || !(h > 0)) return;
+    var v = two(p / h);
+    state.baseCgpa = v; baseCgpaEl.value = v;
+  }
+  // الـ CGPA هو المصدر: النقاط = CGPA × الساعات
+  function cgpaToPoints(){
+    var h = num(state.baseHours), c = num(state.baseCgpa);
+    if(state.baseCgpa === "" || !(h > 0)) return;
+    var v = two(c * h);
+    state.basePoints = v; basePointsEl.value = v;
+  }
+
+  basePointsEl.addEventListener("input", function(e){
+    state.basePoints = e.target.value; state.baseSource = "points";
+    pointsToCgpa(); save(); renderResults();
   });
-  $("baseHours").addEventListener("input", function(e){
-    state.baseHours = e.target.value; save(); renderResults();
+  baseCgpaEl.addEventListener("input", function(e){
+    state.baseCgpa = e.target.value; state.baseSource = "cgpa";
+    cgpaToPoints(); save(); renderResults();
+  });
+  baseHoursEl.addEventListener("input", function(e){
+    state.baseHours = e.target.value;
+    if(state.baseSource === "cgpa") cgpaToPoints(); else pointsToCgpa();
+    save(); renderResults();
   });
 
   coursesEl.addEventListener("input", function(e){
@@ -414,8 +447,8 @@
 
   $("resetAll").addEventListener("click", function(){
     if(!confirm("متأكد إنك عايز تمسح كل البيانات؟")) return;
-    state = { basePoints:"", baseHours:"", courses:[] };
-    $("basePoints").value = ""; $("baseHours").value = "";
+    state = { basePoints:"", baseCgpa:"", baseHours:"", baseSource:"", courses:[] };
+    $("basePoints").value = ""; $("baseCgpa").value = ""; $("baseHours").value = "";
     save(); renderCourses(); renderResults();
   });
 
@@ -425,7 +458,12 @@
   // ---------- init ----------
   load();
   $("basePoints").value = state.basePoints;
+  $("baseCgpa").value = state.baseCgpa;
   $("baseHours").value = state.baseHours;
+  if(!state.baseCgpa && state.basePoints !== "" && num(state.baseHours) > 0){
+    state.baseSource = state.baseSource || "points";
+    pointsToCgpa(); save();
+  }
   renderTable();
   renderCourses();
   renderResults();
