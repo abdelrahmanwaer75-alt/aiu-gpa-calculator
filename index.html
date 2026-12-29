@@ -102,6 +102,29 @@
   footer{text-align:center;font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.8}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .empty-state{font-size:13px;color:var(--muted);margin-top:12px;text-align:center;padding:10px;border:1px dashed #d1d5db;border-radius:12px}
+  @media print{
+    @page{margin:12mm}
+    html,body{background:#fff !important;color:#000 !important}
+    body{padding:0}
+    .wrap{max-width:none}
+    header.hero{background:#fff !important;color:#000 !important;border:1px solid #000;box-shadow:none}
+    header.hero p{opacity:1;color:#333}
+    .card{box-shadow:none;border:1px solid #999;break-inside:auto;page-break-inside:auto;padding:10px;margin-bottom:8px}
+    header.hero,.course,.stat{break-inside:avoid;page-break-inside:avoid}
+    .card h2{font-size:15px}
+    .course{margin-top:8px;padding:9px}
+    .results{gap:8px}
+    .btn,#addCourse,#resetAll,#printBtn,.del,footer,#gradeCard{display:none !important}
+    input,select{border:1px solid #999 !important;background:#fff !important;color:#000 !important;box-shadow:none !important}
+    select{background-image:none !important;padding-left:12px}
+    .course{background:#fff;border:1px solid #bbb}
+    .stat{background:#fff;border:1px solid #999}
+    .stat.big{background:#fff !important;color:#000 !important;border:1px solid #000}
+    .stat.big .k{color:#000 !important}
+    .badge{background:#fff !important;color:#000 !important;border:1px solid #000}
+    .note,.note.warn{color:#000}
+    .empty-state{border:1px dashed #999}
+  }
 </style>
 </head>
 <body>
@@ -143,9 +166,10 @@
     <h2>النتيجة</h2>
     <div class="results" id="results"></div>
     <p class="note" id="skipNote" hidden></p>
+    <button class="btn ghost" id="printBtn" type="button">🖨️ طباعة النتيجة</button>
   </section>
 
-  <section class="card">
+  <section class="card" id="gradeCard">
     <h2>جدول التقديرات — AIU
       <span class="sub">النسبة من إجمالي الدرجة ← التقدير ← البوينت</span>
     </h2>
@@ -394,6 +418,9 @@
     $("basePoints").value = ""; $("baseHours").value = "";
     save(); renderCourses(); renderResults();
   });
+
+  var printBtn = document.getElementById("printBtn");
+  if(printBtn){ printBtn.addEventListener("click", function(){ window.print(); }); }
 
   // ---------- init ----------
   load();
