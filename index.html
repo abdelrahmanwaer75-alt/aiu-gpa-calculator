@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d91">
+<title>حاسبة GPA و CGPA — AIU</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#111827; --muted:#6b7280;
+    --line:#e5e7eb; --brand:#0b3d91; --brand-2:#1558c9;
+    --ok:#0f766e; --warn:#b45309; --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+    font-size:16px; line-height:1.6; -webkit-text-size-adjust:100%;
+    padding:14px 12px 40px;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  header.hero{
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    color:#fff;border-radius:18px;padding:18px 16px;margin-bottom:14px;
+    box-shadow:var(--shadow);
+  }
+  header.hero h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.2px}
+  header.hero p{margin:6px 0 0;font-size:13.5px;opacity:.9}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px;margin-bottom:14px;box-shadow:var(--shadow);
+  }
+  .card h2{margin:0 0 4px;font-size:16px;font-weight:800}
+  .card h2 .sub{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:2px}
+  label.field{display:block;margin-top:12px;font-size:13px;font-weight:600;color:#374151}
+  label.field span.hint{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px}
+  input,select{
+    width:100%;margin-top:5px;padding:11px 12px;font-size:16px;font-family:inherit;
+    color:var(--ink);background:#fff;border:1px solid #d1d5db;border-radius:11px;
+    outline:none;appearance:none;-webkit-appearance:none;
+  }
+  select{
+    background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:left 10px center;background-size:18px;padding-left:34px;
+  }
+  input:focus,select:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(21,88,201,.15)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media (max-width:430px){ .three{grid-template-columns:1fr 1fr} }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    border:none;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:700;
+    font-family:inherit;cursor:pointer;background:var(--brand);color:#fff;width:100%;margin-top:14px;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:#eef2ff;color:var(--brand);border:1px solid #dbe4ff;margin-top:10px}
+  .btn.danger{background:#fff;color:#b91c1c;border:1px solid #fecaca;margin-top:10px}
+  .course{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px;background:#fcfcfd}
+  .course-head{display:flex;gap:8px;align-items:flex-start}
+  .course-head input{flex:1;margin-top:0}
+  .del{
+    flex:0 0 auto;width:40px;height:42px;border-radius:11px;border:1px solid #fecaca;
+    background:#fff;color:#b91c1c;font-size:17px;line-height:1;cursor:pointer;
+  }
+  .del:active{background:#fef2f2}
+  .course .three{margin-top:10px}
+  .course label{font-size:12px;font-weight:600;color:#4b5563;display:block}
+  .course input,.course select{margin-top:4px;padding:9px 10px;border-radius:10px}
+  .out{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:13px}
+  .badge{
+    display:inline-block;min-width:42px;text-align:center;padding:4px 9px;border-radius:9px;
+    background:#eef2ff;color:var(--brand);font-weight:800;font-size:14px;
+  }
+  .badge.empty{background:#f3f4f6;color:var(--muted);font-weight:600}
+  .out .pts{color:#374151;font-weight:700}
+  .out .skip{color:var(--warn);font-size:12px}
+  .results{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .stat{background:#f8fafc;border:1px solid var(--line);border-radius:13px;padding:10px 12px}
+  .stat .k{font-size:12px;color:var(--muted);font-weight:600}
+  .stat .v{font-size:20px;font-weight:800;margin-top:2px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+  .stat.big{grid-column:1 / -1;background:linear-gradient(135deg,#0b3d91,#1558c9);border:none;color:#fff}
+  .stat.big .k{color:rgba(255,255,255,.82)}
+  .stat.big .v{font-size:34px}
+  .stat.big .v small{font-size:13px;font-weight:600;opacity:.85;margin-inline-start:6px}
+  .note{font-size:12.5px;color:var(--muted);margin-top:10px}
+  .note.warn{color:var(--warn)}
+  .formula{
+    margin-top:10px;padding:12px;border-radius:12px;background:#0f172a;color:#e2e8f0;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+    direction:ltr;text-align:left;overflow-x:auto;white-space:pre-wrap;line-height:1.9;
+  }
+  .formula .ar{direction:rtl;text-align:right;font-family:inherit;color:#94a3b8;font-size:12px;display:block;margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+  th{background:#f8fafc;font-size:12px;color:#374151;font-weight:700}
+  td.g{font-weight:800;color:var(--brand)}
+  tbody tr.hl{background:#fffbeb}
+  footer{text-align:center;font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.8}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .empty-state{font-size:13px;color:var(--muted);margin-top:12px;text-align:center;padding:10px;border:1px dashed #d1d5db;border-radius:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>حاسبة GPA و CGPA</h1>
+    <p>جامعة العلمين الدولية (AIU) — احسب معدل الترم والمعدل التراكمي خطوة بخطوة</p>
+  </header>
+
+  <section class="card">
+    <h2>سجلك قبل الترم ده
+      <span class="sub">النقاط والساعات اللي معاك بالفعل</span>
+    </h2>
+    <div class="two">
+      <label class="field" for="basePoints">النقاط الحالية
+        <span class="hint">مجموع (بوينت كل مادة × ساعاتها)</span>
+        <input id="basePoints" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
+      </label>
+      <label class="field" for="baseHours">الساعات المعتمدة الحالية
+        <span class="hint">الساعات اللي اتحسبت فعلاً</span>
+        <input id="baseHours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0">
+      </label>
+    </div>
+    <p class="note">لو مش معاك النقاط وعندك الـ CGPA والساعات بس: النقاط = CGPA × الساعات. مثال: 3.40 × 60 ساعة = 204.00 نقطة.</p>
+  </section>
+
+  <section class="card">
+    <h2>الترم الحالي
+      <span class="sub">ضيف كل مادة بساعاتها وتقديرها (أو نسبتها %)</span>
+    </h2>
+    <div id="courses"></div>
+    <div id="emptyState" class="empty-state">مفيش مواد لسه — اضغط «إضافة مادة».</div>
+    <button class="btn" id="addCourse" type="button">+ إضافة مادة</button>
+    <button class="btn danger" id="resetAll" type="button">مسح كل البيانات</button>
+  </section>
+
+  <section class="card">
+    <h2>النتيجة</h2>
+    <div class="results" id="results"></div>
+    <p class="note" id="skipNote" hidden></p>
+  </section>
+
+  <section class="card">
+    <h2>الحساب بالخطوات
+      <span class="sub">نفس الأرقام اللي فوق، مكتوبة عشان تراجعها بإيدك</span>
+    </h2>
+    <div class="formula" id="formula"></div>
+  </section>
+
+  <section class="card">
+    <h2>جدول التقديرات — AIU
+      <span class="sub">النسبة من إجمالي الدرجة ← التقدير ← البوينت</span>
+    </h2>
+    <table>
+      <thead>
+        <tr><th>التقدير</th><th>النسبة</th><th>البوينت</th></tr>
+      </thead>
+      <tbody id="gradeTable"></tbody>
+    </table>
+    <p class="note warn">ملاحظة: في الجدول المطبوع تداخل بين نطاقين — <strong>A-</strong> مكتوب «89% لأقل من 93%» و<strong>A</strong> «92% لأقل من 97%»، وكذلك <strong>C</strong> «70% لأقل من 73%» و<strong>C+</strong> «72% لأقل من 76%». الصفحة دي بتحسب النطاق المتداخل للتقدير الأعلى: من 92% لأقل من 93% = <strong>A</strong>، ومن 72% لأقل من 73% = <strong>C+</strong>.</p>
+  </section>
+
+  <footer>
+    كل البيانات بتتخزن على جهازك بس (localStorage) ومش بتتبعت لأي سيرفر.<br>
+    الصفحة بتفتح وتشتغل من غير إنترنت.
+  </footer>
+</div>
+<script>
+(function(){
+  "use strict";
+
+  // جدول التقديرات كما هو مطبوع في AIU (النسبة من إجمالي الدرجة)
+  var GRADES = [
+    {g:"A+", label:"97% وأكثر",            min:97, pts:4.0},
+    {g:"A",  label:"92% لأقل من 97%",      min:92, pts:4.0},
+    {g:"A-", label:"89% لأقل من 93%",      min:89, pts:3.7},
+    {g:"B+", label:"84% لأقل من 89%",      min:84, pts:3.3},
+    {g:"B",  label:"80% لأقل من 84%",      min:80, pts:3.0},
+    {g:"B-", label:"76% لأقل من 80%",      min:76, pts:2.7},
+    {g:"C+", label:"72% لأقل من 76%",      min:72, pts:2.3},
+    {g:"C",  label:"70% لأقل من 73%",      min:70, pts:2.0},
+    {g:"C-", label:"67% لأقل من 70%",      min:67, pts:1.7},
+    {g:"D+", label:"64% لأقل من 67%",      min:64, pts:1.3},
+    {g:"D",  label:"60% لأقل من 64%",      min:60, pts:1.0},
+    {g:"F",  label:"أقل من 60%",           min:0,  pts:0.0}
+  ];
+  // سلّم النسب بعد حل التداخل لصالح التقدير الأعلى
+  var LADDER = GRADES.slice().sort(function(a,b){ return b.min - a.min; });
+
+  function gradeForPercent(p){
+    for (var i=0;i<LADDER.length;i++){ if (p >= LADDER[i].min) return LADDER[i]; }
+    return LADDER[LADDER.length-1];
+  }
+  function gradeOf(letter){
+    for (var i=0;i<GRADES.length;i++){ if (GRADES[i].g === letter) return GRADES[i]; }
+    return null;
+  }
+
+  var KEY = "aiu-gpa-v1";
+  var state = { basePoints:"", baseHours:"", courses:[] };
+  var seq = 0;
+
+  function uid(){ seq++; return "c" + Date.now().toString(36) + seq; }
+  function num(v){ var n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : 0; }
+  function fmt(n){ return (Math.round(n*100)/100).toFixed(2); }
+  function fmtH(n){ var s = (Math.round(n*100)/100).toString(); return s; }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  // ---------- storage ----------
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return;
+      var d = JSON.parse(raw);
+      if(!d || typeof d !== "object") return;
+      state.basePoints = d.basePoints == null ? "" : String(d.basePoints);
+      state.baseHours  = d.baseHours  == null ? "" : String(d.baseHours);
+      if(Array.isArray(d.courses)){
+        state.courses = d.courses.map(function(c){
+          return { id:c.id || uid(), name:c.name || "", hours:c.hours == null ? "" : String(c.hours),
+                   grade:c.grade || "", percent:c.percent == null ? "" : String(c.percent) };
+        });
+      }
+    }catch(e){ /* ignore corrupt storage */ }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  // ---------- dom ----------
+  var $ = function(id){ return document.getElementById(id); };
+  var coursesEl = $("courses"), emptyEl = $("emptyState"), resultsEl = $("results");
+  var formulaEl = $("formula"), skipNoteEl = $("skipNote");
+
+  function gradeOptions(sel){
+    var out = '<option value="">— اختر —</option>';
+    GRADES.forEach(function(g){
+      out += '<option value="' + g.g + '"' + (g.g === sel ? " selected" : "") + '>' + g.g + " (" + g.pts.toFixed(1) + ")</option>";
+    });
+    return out;
+  }
+
+  function rowHTML(c){
+    return '<div class="course" data-id="' + c.id + '">' +
+      '<div class="course-head">' +
+        '<input class="c-name" type="text" placeholder="اسم المادة (اختياري)" aria-label="اسم المادة" value="' + esc(c.name) + '">' +
+        '<button class="del" type="button" data-act="del" aria-label="حذف المادة">✕</button>' +
+      '</div>' +
+      '<div class="three">' +
+        '<label>الساعات<input class="c-hours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="3" value="' + esc(c.hours) + '"></label>' +
+        '<label>التقدير<select class="c-grade">' + gradeOptions(c.grade) + '</select></label>' +
+        '<label>أو النسبة %<input class="c-percent" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="—" value="' + esc(c.percent) + '"></label>' +
+      '</div>' +
+      '<div class="out" data-out></div>' +
+    '</div>';
+  }
+
+  function renderCourses(){
+    coursesEl.innerHTML = state.courses.map(rowHTML).join("");
+    emptyEl.hidden = state.courses.length > 0;
+    state.courses.forEach(function(c){ paintRow(c); });
+  }
+
+  function rowEl(c){ return coursesEl.querySelector('.course[data-id="' + c.id + '"]'); }
+
+  function paintRow(c){
+    var row = rowEl(c); if(!row) return;
+    var out = row.querySelector("[data-out]");
+    var h = num(c.hours), g = c.grade ? gradeOf(c.grade) : null;
+    if(!g){
+      out.innerHTML = '<span class="badge empty">—</span><span class="skip">حدد التقدير (أو اكتب النسبة) عشان تتحسب</span>';
+      return;
+    }
+    if(!(h > 0)){
+      out.innerHTML = '<span class="badge">' + g.g + '</span><span class="skip">اكتب عدد الساعات (' + g.pts.toFixed(1) + ' بوينت للساعة)</span>';
+      return;
+    }
+    var p = g.pts * h;
+    out.innerHTML = '<span class="badge">' + g.g + '</span>' +
+      '<span class="pts">' + fmt(p) + ' نقطة</span>' +
+      '<span class="skip">= ' + g.pts.toFixed(1) + ' × ' + fmtH(h) + ' ساعة</span>';
+  }
+
+  // ---------- math ----------
+  function compute(){
+    var baseP = num(state.basePoints), baseH = num(state.baseHours);
+    var semP = 0, semH = 0, skipped = 0;
+    var lines = [];
+    state.courses.forEach(function(c){
+      var h = num(c.hours), g = c.grade ? gradeOf(c.grade) : null;
+      if(!g || !(h > 0)){
+        if(c.name || c.hours || c.grade || c.percent) skipped++;
+        return;
+      }
+      semP += g.pts * h; semH += h;
+      lines.push({ name:c.name || "مادة", grade:g, h:h, p:g.pts * h });
+    });
+    var totP = baseP + semP, totH = baseH + semH;
+    return {
+      baseP:baseP, baseH:baseH, semP:semP, semH:semH, totP:totP, totH:totH, skipped:skipped, lines:lines,
+      gpa: semH > 0 ? semP / semH : null,
+      cgpaBefore: baseH > 0 ? baseP / baseH : null,
+      cgpa: totH > 0 ? totP / totH : null
+    };
+  }
+
+  function renderResults(){
+    var r = compute();
+    var html = "";
+    html += '<div class="stat big"><div class="k">CGPA بعد الترم ده</div><div class="v">' +
+      (r.cgpa == null ? "—" : fmt(r.cgpa)) + '<small>من 4.00</small></div></div>';
+    html += '<div class="stat"><div class="k">GPA الترم</div><div class="v">' + (r.gpa == null ? "—" : fmt(r.gpa)) + '</div></div>';
+    html += '<div class="stat"><div class="k">CGPA قبل الترم</div><div class="v">' + (r.cgpaBefore == null ? "—" : fmt(r.cgpaBefore)) + '</div></div>';
+    html += '<div class="stat"><div class="k">نقاط الترم</div><div class="v">' + fmt(r.semP) + '</div></div>';
+    html += '<div class="stat"><div class="k">ساعات الترم</div><div class="v">' + fmtH(r.semH) + '</div></div>';
+    html += '<div class="stat"><div class="k">إجمالي النقاط</div><div class="v">' + fmt(r.totP) + '</div></div>';
+    html += '<div class="stat"><div class="k">إجمالي الساعات</div><div class="v">' + fmtH(r.totH) + '</div></div>';
+    resultsEl.innerHTML = html;
+
+    if(r.skipped > 0){
+      skipNoteEl.hidden = false;
+      skipNoteEl.textContent = r.skipped + " مادة مش داخلة في الحساب لأن تقديرها أو ساعاتها ناقصة.";
+    } else { skipNoteEl.hidden = true; }
+
+    renderFormula(r);
+  }
+
+  function renderFormula(r){
+    var L = [];
+    L.push("[ 1 ] Semester");
+    if(r.lines.length){
+      L.push("  points = sum(grade_point x credit_hours)");
+      r.lines.forEach(function(x){
+        L.push("         = " + x.grade.pts.toFixed(1) + " x " + fmtH(x.h) + "   (" + x.grade.g + ")  -> " + fmt(x.p));
+      });
+      L.push("  points = " + fmt(r.semP));
+      L.push("  hours  = " + fmtH(r.semH));
+      L.push("  GPA    = " + fmt(r.semP) + " / " + fmtH(r.semH) + " = " + fmt(r.gpa));
+    } else {
+      L.push("  (add courses to see this part)");
+    }
+    L.push("");
+    L.push("[ 2 ] CGPA");
+    L.push("  total points = " + fmt(r.baseP) + " + " + fmt(r.semP) + " = " + fmt(r.totP));
+    L.push("  total hours  = " + fmtH(r.baseH) + " + " + fmtH(r.semH) + " = " + fmtH(r.totH));
+    L.push("  CGPA         = " + fmt(r.totP) + " / " + fmtH(r.totH) + " = " + (r.cgpa == null ? "—" : fmt(r.cgpa)));
+    L.push("");
+    L.push("[ 3 ] Rounding");
+    L.push("  shown to 2 decimals; the maths uses full precision.");
+    var ar = "المعادلة: النقاط = البوينت × الساعات، والمعدل = مجموع النقاط ÷ مجموع الساعات. " +
+             "نقاطك القديمة " + fmt(r.baseP) + " على " + fmtH(r.baseH) + " ساعة، والترم ده " + fmt(r.semP) +
+             " نقطة على " + fmtH(r.semH) + " ساعة.";
+    formulaEl.innerHTML = esc(L.join("\n")) + '<span class="ar">' + esc(ar) + '</span>';
+  }
+
+  // ---------- table ----------
+  function renderTable(){
+    $("gradeTable").innerHTML = GRADES.map(function(g){
+      var hl = (g.g === "A" || g.g === "C+") ? ' class="hl"' : "";
+      return "<tr" + hl + '><td class="g">' + g.g + "</td><td>" + g.label + "</td><td>" + g.pts.toFixed(1) + "</td></tr>";
+    }).join("");
+  }
+
+  // ---------- events ----------
+  $("basePoints").addEventListener("input", function(e){
+    state.basePoints = e.target.value; save(); renderResults();
+  });
+  $("baseHours").addEventListener("input", function(e){
+    state.baseHours = e.target.value; save(); renderResults();
+  });
+
+  coursesEl.addEventListener("input", function(e){
+    var row = e.target.closest(".course"); if(!row) return;
+    var c = state.courses.filter(function(x){ return x.id === row.dataset.id; })[0];
+    if(!c) return;
+    if(e.target.classList.contains("c-name")){
+      c.name = e.target.value; save(); return;
+    }
+    if(e.target.classList.contains("c-hours")){
+      c.hours = e.target.value; paintRow(c); save(); renderResults(); return;
+    }
+    if(e.target.classList.contains("c-percent")){
+      c.percent = e.target.value;
+      var v = e.target.value;
+      if(v !== "" && isFinite(parseFloat(v))){
+        var p = Math.min(100, Math.max(0, parseFloat(v)));
+        c.grade = gradeForPercent(p).g;
+        row.querySelector(".c-grade").value = c.grade;
+      }
+      paintRow(c); save(); renderResults(); return;
+    }
+  });
+
+  coursesEl.addEventListener("change", function(e){
+    var row = e.target.closest(".course"); if(!row) return;
+    var c = state.courses.filter(function(x){ return x.id === row.dataset.id; })[0];
+    if(!c) return;
+    if(e.target.classList.contains("c-grade")){
+      c.grade = e.target.value;
+      c.percent = "";
+      var pi = row.querySelector(".c-percent"); if(pi) pi.value = "";
+      paintRow(c); save(); renderResults();
+    }
+  });
+
+  coursesEl.addEventListener("click", function(e){
+    var btn = e.target.closest('[data-act="del"]'); if(!btn) return;
+    var row = btn.closest(".course"); if(!row) return;
+    state.courses = state.courses.filter(function(x){ return x.id !== row.dataset.id; });
+    save(); renderCourses(); renderResults();
+  });
+
+  $("addCourse").addEventListener("click", function(){
+    state.courses.push({ id:uid(), name:"", hours:"", grade:"", percent:"" });
+    save(); renderCourses(); renderResults();
+    var rows = coursesEl.querySelectorAll(".course");
+    var last = rows[rows.length-1];
+    if(last){ var n = last.querySelector(".c-name"); if(n) n.focus(); }
+  });
+
+  $("resetAll").addEventListener("click", function(){
+    if(!confirm("متأكد إنك عايز تمسح كل البيانات؟")) return;
+    state = { basePoints:"", baseHours:"", courses:[] };
+    $("basePoints").value = ""; $("baseHours").value = "";
+    save(); renderCourses(); renderResults();
+  });
+
+  // ---------- init ----------
+  load();
+  $("basePoints").value = state.basePoints;
+  $("baseHours").value = state.baseHours;
+  renderTable();
+  renderCourses();
+  renderResults();
+})();
+</script>
+</body>
+</html>
